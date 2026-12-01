@@ -12,5 +12,7 @@ SRV=$!
 sleep 0.8
 (cd tests && PORT=$PORT timeout -s KILL 300 node crawl.cjs 2>&1 | tail -30)
 (cd tests && PORT=$PORT SIGNIN=1 timeout -s KILL 300 node crawl.cjs 2>&1 | tail -30)
+# Feature tests with made-up data: prints its own "svauto: ALL GOOD"
+(cd tests && PORT=$PORT timeout -s KILL 200 node svauto.cjs 2>&1 | tail -15)
 kill $SRV 2>/dev/null; wait $SRV 2>/dev/null
 exit 0

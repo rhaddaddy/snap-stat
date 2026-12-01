@@ -120,9 +120,9 @@ Data & state: `S` (saved state, c_core) · `ui` (view state) · matches in `matc
   .json + .csv → CSV matches (`A.svcImport`), newest json via `applySnapVault` (older jsons add cards only), `svcLinkDecks`, `svBothSheet`.
   One json alone = preview/quick sync, csv only = `svcSheet`. MainActivity file chooser opens `*/*` for mixed/extension accepts. `y46_aicheck`
   `aiAutoCheck()` runs i_actions `aiKeyTestRun(p)` (= Test it) for every keyed AI on open + on return after 10 min, then `aiAutoResume()` reads waiting shots.
-  `y47_aipick` AI builder `ai.picks` (≤12, chips via `aiSuggCard`/`aipDrop`), wraps `aiSheet` + `runAiBuild`: <12 = meta build keeping picks; 12 = `ai.metaSwaps` swaps.
+  `y48_svauto` (Dec 1) SnapVault with no picker: wraps `svQuickSync` (queue envelope `{snapstatSv,name,kind,text}` from Android `SnapVaultActivity` → `svaImport` → `svBothRun`) and `svSyncPanel` (Android `A.svaOpen` = Bridge `openSnapVault`; PC `A.svaWatch` folder watcher, handle in IndexedDB snapstat-svwatch, seen list in localStorage `snapstat.svWatch`, 5 s scan of names with "snapvault" + .json/.csv; drop files anywhere). `y47_aipick` AI builder `ai.picks` (≤12, chips via `aiSuggCard`/`aipDrop`), wraps `aiSheet` + `runAiBuild`: <12 = meta build keeping picks; 12 = `ai.metaSwaps` swaps.
 - `k_firebase.js` 7 · Firebase sign-in/storage · `z_boot.js` · boot, flush on pagehide · `build.sh` · `README.md`
-Tests `tests/`: `check.sh` (run before every push) · `serve.py` test server · `mock-firebase-init.js` fake sign-in · `crawl.cjs`.
+Tests `tests/`: `check.sh` (run before every push; also runs `svauto.cjs`, made-up SnapVault data → "svauto: ALL GOOD") · `serve.py` test server · `mock-firebase-init.js` fake sign-in · `crawl.cjs`.
 Root: `index.html` (BUILT, 1.4 MB: never edit or read whole) · `version.json` · `sw.js` (service worker: share target,
 notifications) · `manifest.webmanifest` · `privacy.html` · `native-signin.html` · `firestore.rules` · `tracker-rules.json`
 (Android tracker words, versioned) · `seed.json` · icons.
@@ -132,19 +132,19 @@ update-variants.mjs · `albums.json` · `packs.json` · `promo-codes.json` · `w
 update-borders.py · `art.json` + `cardbacks/` ← update-art.py · `faces.json`, `faces-log.json` ← update-faces.py.
 Android `android/app/src/main/java/com/rhaddaddy/snapstat/`: `MainActivity` WebView host · `Bridge` JS bridge · `TrackerService`
 screen-capture tracker · `Screenshots` + `ShotQueue` picture reading queue · `Rules` tracker rules · `Usage` usage access ·
-`Updater` self-update from releases · `Alerts` notifications · `Widget` home widget · `WebShopActivity` web shop window (pop-ups like
+`Updater` self-update from releases · `Alerts` notifications · `Widget` home widget · `SnapVaultActivity` SnapVault window (same pop-up handling; JS `HOOK` keeps export blobs and hands them to `VaultBridge.file` → `ShotQueue.addText`, source `svfile`; only on snapvault.app, only files the user exports, never presses anything) · `WebShopActivity` web shop window (pop-ups like
 Google sign-in open as a second WebView over the shop via onCreateWindow, so window.opener works) ·
 `TrackerTile` Quick Settings tile · `StatusNote` lock-screen reset countdown + Won/Lost/Tie · `EventWidget` event countdown
 widget (layout widget_event, xml/event_widget_info) · Bridge: setStatusNote, setBatterySaver, trackerStats, setDeckShortcuts. Res: `values/themes.xml` + `values-night/`, `xml/shortcuts.xml`.
 Widget colours: web sends `look` in `widgetState()`; `Widget.paint()` tints ImageView layers + texts (`WidgetIds.kt`). No Android SDK in the sandbox: Kotlin is only checked by the GitHub build (android-build-log).
 
-## 4. Status (November 26, 2026)
-- This push: SnapVault multi-file import everywhere (Playwright with Ryan's Nov 26 files: 207 matches, 49 decks, 514 cards; re-pick adds 0)
-  + Android picker fix (Kotlin, built only on GitHub). UNDO = `git revert` that commit (bots commit data files in between: revert, don't reset).
+## 4. Status (December 1, 2026)
+- This push: SnapVault without the file picker (y48 + SnapVaultActivity, Kotlin built only on GitHub; untested against the real SnapVault site, whose export buttons/sign-in
+  couldn't be opened from the sandbox: if a file isn't caught, ask Ryan for a report). Earlier Dec 1: card-data job fix. UNDO = `git revert` (bots commit data files in between: revert, don't reset).
 - "Couldn't save" root cause was Firestore rejecting nested arrays → `fsEnc` (keep it). check.sh ALL GOOD both ways.
 - Locked working features (don't change without being asked): match tracking (manual, AI screenshots, Android Track & play,
   PC tracker), SnapVault sync + CSV, game-file import, collection/variants/cosmetics, decks, stats & rank maths, seasons/events/
   shops/missions, alliance & social, profile pictures, widget & notifications, self-update, history import, bug reports.
-- Waiting on Ryan: paste firestore.rules (files ≤ 20), install the newest Android update, run the owner test list. Report alerts only on open. Card art in posts: couldn't
+- Waiting on Ryan: paste firestore.rules (files ≤ 20), install the newest Android update (needed for Get it from SnapVault), run the owner test list. Report alerts only on open. Card art in posts: couldn't
   reproduce the blank cards (art hosts blocked in the sandbox); added eager loading + backup art; ask for a new report if it recurs.
 - To-do: split GIANT files; feature tests (made-up data) in tests/. Open: deleted SnapVault decks return on sync; two phones saving one week (last wins); News needs a daily job. AI keys stay per player.

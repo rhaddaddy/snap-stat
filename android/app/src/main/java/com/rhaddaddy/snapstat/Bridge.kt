@@ -124,6 +124,8 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun queueCount(): Int = ShotQueue.count(ctx)
     /** MARVEL SNAP's web shop inside SNAP Stat, so your Web Points and claimed rewards are kept (see WebShopActivity). */
     @JavascriptInterface fun openWebShop(): Boolean = try { act.runOnUiThread { act.startActivity(Intent(act, WebShopActivity::class.java)) }; true } catch (e: Exception) { false }
+    /** SnapVault inside SNAP Stat: the files you export there come straight in (see SnapVaultActivity). */
+    @JavascriptInterface fun openSnapVault(): Boolean = try { act.runOnUiThread { act.startActivity(Intent(act, SnapVaultActivity::class.java)) }; true } catch (e: Exception) { false }
     @JavascriptInterface fun next(): String = ShotQueue.next(ctx)
     @JavascriptInterface fun done(id: String) { ShotQueue.done(ctx, id); if (ShotQueue.count(ctx) == 0) TrackerService.queueRead(ctx) }
 

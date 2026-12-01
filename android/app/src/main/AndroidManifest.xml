@@ -49,6 +49,13 @@
             android:theme="@style/Theme.SnapStat.Dark"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
 
+        <!-- SnapVault inside the app (takes only the files you export there yourself) -->
+        <activity
+            android:name=".SnapVaultActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SnapStat.Dark"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

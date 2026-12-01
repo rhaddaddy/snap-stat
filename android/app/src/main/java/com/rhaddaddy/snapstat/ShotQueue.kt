@@ -77,6 +77,14 @@ object ShotQueue {
         val f = File(dir(ctx), nameFor(System.currentTimeMillis(), source, "json")); f.writeText(text.take(20_000)); trim(ctx); true
     } catch (e: Exception) { false }
 
+    /** A whole text file for the web app (a SnapVault export caught in the SnapVault window), up to 8 MB. */
+    fun addText(ctx: Context, text: String, source: String): Boolean = try {
+        if (text.length > 8_100_000) false else {
+            val f = File(dir(ctx), nameFor(System.currentTimeMillis(), source, "json")); val tmp = File(f.path + ".tmp")
+            tmp.writeText(text); val ok = tmp.renameTo(f); trim(ctx); ok
+        }
+    } catch (e: Exception) { false }
+
     fun addUri(ctx: Context, uri: Uri, time: Long, source: String, mime: String?): Boolean {
         return try {
             if (mime != null && (mime.contains("json") || mime.startsWith("text/"))) {
