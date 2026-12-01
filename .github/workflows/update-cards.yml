@@ -45,10 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
       # Each step has its own time limit and one failing doesn't stop the others (they use the card data already saved)
       - name: Download cards, variants and locations
         run: node scripts/update-cards.mjs
@@ -84,9 +84,9 @@ jobs:
         timeout-minutes: 2
       - name: Download Custom Card borders
         id: borders
-        run: pip install --quiet pillow numpy && python3 scripts/update-borders.py
+        run: pip install --quiet pillow numpy && python3 -u scripts/update-borders.py
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 20
       - name: Download season art and card backs
         id: art
         run: (sudo apt-get install -y -qq tesseract-ocr > /dev/null 2>&1 || true) && pip install --quiet pillow numpy opencv-python-headless pytesseract && python3 scripts/update-art.py
@@ -100,6 +100,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          # A step that ran out of time can leave its script running, still writing files: stop it first
+          pkill -f "scripts/update-" 2>/dev/null || true
           git add card-data.json card-data-sample.json
           for f in schedule.json balance-history.json variant-details.json albums.json packs.json borders.json promo-codes.json art.json webshop.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           # Picture folders only when their script finished, so a crash halfway can't commit deleted pictures
@@ -118,6 +120,14 @@ jobs:
             echo "Nothing new."
           else
             git commit -m "Update card data"
-            git pull --rebase
-            git push
+            # Other pushes land on main all day: put this commit on top of them and try again if someone got in first.
+            # --autostash sets aside any leftover files that weren't committed, so they can't block the pull.
+            saved=no
+            for try in 1 2 3 4 5; do
+              if git pull --rebase --autostash && git push; then saved=yes; break; fi
+              git rebase --abort 2>/dev/null || true
+              echo "Try $try didn't go through; waiting before the next one."
+              sleep $((try * 8))
+            done
+            if [ "$saved" != yes ]; then echo "Couldn't save the new data after 5 tries."; exit 1; fi
           fi

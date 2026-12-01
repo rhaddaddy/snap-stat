@@ -37,7 +37,7 @@ Live: https://rhaddaddy.github.io/snap-stat/ · Repo: rhaddaddy/snap-stat · Fir
   `firebase-config.js` + `firebase-init.js` load it. AI keys (Gemini, Claude, ChatGPT, Grok, Perplexity) stay on the device;
   `relay/worker.js` is an optional Cloudflare relay for providers that block browsers.
 - Daily data (`.github/workflows/update-cards.yml`, 10:23 and 19:17 UTC; `update-faces.yml` 20:41 UTC) run `scripts/*` and
-  commit the JSON data files. Bots commit to main often: always `git pull --rebase` before pushing.
+  commit the JSON data files. Bots commit to main often: always `git pull --rebase` before pushing. Dec 1: update-cards on Node 24 + checkout/setup-node v5; Save changes stops leftover scripts, then `pull --rebase --autostash` + push, 5 tries; update-borders.py = 15 s timeout, 1 retry, `make(b, head)` on 8 threads (20 min limit).
 - Commits end with the Co-Authored-By and Claude-Session lines from the session's attribution reminder.
 - EVERY push that adds, changes or removes a feature adds entries at the top of `CHANGES` in `src/b4_changes.js` (id, date, kind
   new/better/fixed/removed, title, body, where, test steps). It drives What's new for everyone and the owner's "Test this update"

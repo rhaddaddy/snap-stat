@@ -5,7 +5,8 @@
 #   Others: Marvel Snap Zone's tilted 3D picture of the frame, laid flat (still only).
 #   Borders with neither are drawn by the app from their colours.
 # Run by .github/workflows/update-cards.yml. Needs Pillow and numpy.
-import hashlib, io, json, os, re, statistics, sys, urllib.request
+import hashlib, io, json, os, re, statistics, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import numpy as np
 from PIL import Image, ImageDraw
@@ -16,11 +17,19 @@ W_OUT, H_OUT, R = 200, 250, 25  # the ring is 12.5% of the width and 10% of the 
 ANIM = "https://game-assets.snap.fan/ConvertedRenders/Borders/{}.webp"
 
 
+TIMEOUT, TRIES, WORKERS = 15, 2, 8  # a slow site can't hold the run up: short waits, one more try, and several borders at once
+
+
 def get(url, binary=False, method="GET"):
-    r = urllib.request.urlopen(urllib.request.Request(url, headers=UA, method=method), timeout=60)
-    if method == "HEAD": return dict(r.headers)
-    b = r.read()
-    return b if binary else b.decode("utf-8", "replace")
+    for n in range(TRIES):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(url, headers=UA, method=method), timeout=TIMEOUT)
+            if method == "HEAD": return dict(r.headers)
+            b = r.read()
+            return b if binary else b.decode("utf-8", "replace")
+        except Exception:
+            if n == TRIES - 1: raise
+            time.sleep(1.5)
 
 
 def strip_tags(s): return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
@@ -42,7 +51,7 @@ for pg in range(1, 8):
                         "added": g(r'msz-cat-i__date">(.*?)</span>').replace("Added in ", ""), "source": g(r'msz-cat-i__src">(.*?)</span>'),
                         "img": img.group(1) if img else f"https://static.marvelsnap.pro/borders/{bid}.webp"})
     if not new: break
-print(len(borders), "borders listed")
+print(len(borders), "borders listed", flush=True)
 if len(borders) < 30: sys.exit("Too few borders found; leaving the old files alone.")
 # A page of the list that didn't load would drop every border on it (borders are never taken out of the game)
 try: prev_n = len(json.load(open("borders.json")).get("borders") or [])
@@ -267,18 +276,27 @@ def effect(bid):
 try: prev_src = json.load(open(f"{OUT_DIR}/sources.json"))
 except Exception: prev_src = {}
 src_log, out, report = {}, [], {"anim": [], "still": [], "drawn": [], "kept": []}
-for b in borders:
+
+
+def head_of(bid):
+    """The moving preview's size and date (None when the check failed)."""
+    try: return get(ANIM.format(bid), method="HEAD")
+    except Exception: return None
+
+
+def make(b, head):
+    """One border: its pictures (made again only when the source changed) and its entry for the list."""
     bid = b["id"]; item = {"id": bid, "name": b["name"], "rarity": b["rarity"], "source": b["source"], "added": b["added"], "frame": "", "anim": "", "fx": "", "c": color_of(bid)}
     still_p, anim_p, hex_p, hexa_p = f"{OUT_DIR}/{bid}.webp", f"{OUT_DIR}/{bid}.anim.webp", f"{OUT_DIR}/{bid}.hex.webp", f"{OUT_DIR}/{bid}.hex.anim.webp"
     bn_p, bna_p = f"{OUT_DIR}/{bid}.bn.webp", f"{OUT_DIR}/{bid}.bn.anim.webp"
     item.update(hex="", hexAnim="", banner="", bannerAnim="")
     # moving version first
-    try: head = get(ANIM.format(bid), method="HEAD"); sig = "a4:" + str(head.get("Content-Length") or head.get("content-length")) + ":" + str(head.get("Last-Modified") or head.get("ETag") or "")
-    except Exception: head, sig = None, ""
+    sig = "a4:" + str(head.get("Content-Length") or head.get("content-length")) + ":" + str(head.get("Last-Modified") or head.get("ETag") or "") if head else ""
+    src, kind = None, ""
     all6 = all(os.path.exists(f) for f in (still_p, anim_p, hex_p, hexa_p, bn_p, bna_p))
     # Unchanged, or the check itself failed (the site was down) for one that moves: keep last time's pictures
     if all6 and ((head and prev_src.get(bid) == sig) or (head is None and str(prev_src.get(bid, "")).startswith("a4:"))):
-        item.update(frame=still_p, anim=anim_p, hex=hex_p, hexAnim=hexa_p, banner=bn_p, bannerAnim=bna_p); src_log[bid] = sig if head else prev_src.get(bid); report["kept"].append(bid); out.append(item); continue
+        item.update(frame=still_p, anim=anim_p, hex=hex_p, hexAnim=hexa_p, banner=bn_p, bannerAnim=bna_p); return item, (sig if head else prev_src.get(bid)), "kept"
     done = False
     if head:
         try:
@@ -291,7 +309,7 @@ for b in borders:
                 hexes[0].save(hexa_p, "WEBP", save_all=True, append_images=hexes[1:], duration=100, loop=0, quality=68, method=4)
                 bns[0].save(bn_p, "WEBP", quality=82, method=6)
                 bns[0].save(bna_p, "WEBP", save_all=True, append_images=bns[1:], duration=100, loop=0, quality=66, method=4)
-                item.update(frame=still_p, anim=anim_p, hex=hex_p, hexAnim=hexa_p, banner=bn_p, bannerAnim=bna_p); src_log[bid] = sig; report["anim"].append(bid); done = True
+                item.update(frame=still_p, anim=anim_p, hex=hex_p, hexAnim=hexa_p, banner=bn_p, bannerAnim=bna_p); src, kind = sig, "anim"; done = True
         except Exception as e: print(bid, "animation failed:", e)
     net_fail = True
     if not done:
@@ -303,7 +321,7 @@ for b in borders:
                 got = flatten_tilted(Image.open(io.BytesIO(data)))
                 if got is not None:
                     got[0].save(still_p, "WEBP", quality=82, method=6); got[1].save(hex_p, "WEBP", quality=82, method=6); got[2].save(bn_p, "WEBP", quality=82, method=6)
-                    item.update(frame=still_p, hex=hex_p, banner=bn_p); done = True; report["still"].append(bid)
+                    item.update(frame=still_p, hex=hex_p, banner=bn_p); done = True; kind = "still"
                     for f in (anim_p, hexa_p, bna_p):
                         if os.path.exists(f): os.remove(f)
                     break
@@ -311,13 +329,22 @@ for b in borders:
     if not done and net_fail and os.path.exists(still_p):
         # Both pictures failed to download: keep what's there rather than deleting it
         ex = lambda f: f if os.path.exists(f) else ""
-        item.update(frame=still_p, hex=ex(hex_p), banner=ex(bn_p), anim=ex(anim_p), hexAnim=ex(hexa_p), bannerAnim=ex(bna_p)); src_log[bid] = prev_src.get(bid, ""); report["kept"].append(bid); done = True
+        item.update(frame=still_p, hex=ex(hex_p), banner=ex(bn_p), anim=ex(anim_p), hexAnim=ex(hexa_p), bannerAnim=ex(bna_p)); src, kind = prev_src.get(bid, ""), "kept"; done = True
     if not done:
-        report["drawn"].append(bid)
+        kind = "drawn"
         for f in (still_p, anim_p, hex_p, hexa_p, bn_p, bna_p):
             if os.path.exists(f): os.remove(f)
     if not item["anim"]: item["fx"] = effect(bid)
-    out.append(item)
+    return item, src, kind
+
+
+# Checks, downloads and picture making all run several at a time; results keep the list's order
+with ThreadPoolExecutor(WORKERS) as pool:
+    heads = list(pool.map(head_of, [b["id"] for b in borders]))
+    print(sum(h is not None for h in heads), "of", len(borders), "moving previews answered", flush=True)
+    for item, src, kind in pool.map(make, borders, heads):
+        if src is not None: src_log[item["id"]] = src
+        report[kind].append(item["id"]); out.append(item)
 
 # ---------- 4. A sheet to check them by eye, and the list ----------
 pics = [(i["id"], Image.open(i["frame"]).convert("RGBA")) for i in out if i["frame"]]
