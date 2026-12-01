@@ -730,7 +730,7 @@ tr.me td { font-weight: 800; color: var(--cube); }
 </style>
 
 <style>html, body { margin: 0; } :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } img { max-width: 100%; }</style>
-<script>window.SNAPSTAT_BUILD = "2df5a36bf2d8"; window.SNAPSTAT_STANDALONE = true; window.snapFirebaseReady = new Promise(function (r) { window.__resolveFirebase = r; });</script>
+<script>window.SNAPSTAT_BUILD = "1fbf48fdee7b"; window.SNAPSTAT_STANDALONE = true; window.snapFirebaseReady = new Promise(function (r) { window.__resolveFirebase = r; });</script>
 <script src="firebase-config.js"></script>
 <script type="module" src="firebase-init.js"></script>
 </head>
@@ -1381,6 +1381,9 @@ function extStyles() {
    kind: "new" (a new feature) · "better" (an existing one changed) · "fixed" (a bug fix) · "removed"
    where: the page it's on (opens when tapped) · test: what to try in the app to make sure it works */
 const CHANGES = [
+  { id: "1201b-svbutton", date: "2026-12-01", kind: "better", title: "Get it from SnapVault is in Settings too", where: "settings/data",
+    body: "The no-file-picker SnapVault button is now at the top of Settings › Import & backup as well as in the SnapVault sync panel on Home › Overview. Searching for SnapVault finds it.",
+    test: ["Tap your name › Settings › Import & backup: the first panel is SnapVault, without picking files, with Get it from SnapVault (Android app 1.26 or newer)."] },
   { id: "1201a-svauto", date: "2026-12-01", kind: "new", title: "SnapVault: no more picking files", where: "home/overview",
     body: "Android app (after its next update): Home › SnapVault sync › Get it from SnapVault opens SnapVault inside SNAP Stat. Sign in once, tap its two export buttons and Done: both files come in together, with no file picker. SNAP Stat only takes the files you export; it presses nothing for you. On a computer (Chrome or Edge): Watch a folder imports new SnapVault exports saved there while SNAP Stat is open, or drop the two files anywhere on the page. Chrome won't share the Downloads folder itself, so use a folder inside it. Pick files instead still works everywhere.",
     test: ["Update the Android app, then Home › SnapVault sync › Get it from SnapVault: sign in, tap Export decks & collections and Export match history, then Done. The SnapVault sync summary opens with your matches, cards and decks.", "If a file isn't caught, a message says so: tap Report a bug with a screenshot of SnapVault's export screen.", "On your PC in Chrome: Home › SnapVault sync › Watch a folder, pick a folder inside Downloads, then save a SnapVault export there. Within a few seconds the summary opens by itself.", "On your PC: drag snapvault-data-….json and snapvault-matches-….csv onto the SNAP Stat page. The same summary opens."] },
@@ -18809,7 +18812,15 @@ Object.assign(A, {
   },
   svaStop: () => { clearInterval(SVA.tick); SVA.dir = null; SVA.saved = null; SVA.status = "off"; const st = svaState(); st.on = false; svaSave(st); svaIdb("readwrite", (s) => s.delete(svaIdbKey())); render(); toast("Stopped watching the folder"); },
 });
-EXT.search.push((q) => (/snapvault|automatic|folder|export/i.test(q) ? [{ label: "SnapVault, without picking files", sub: "Home › SnapVault sync", route: "home/overview" }] : []));
+// The same thing in Settings › Import & backup, so it's findable from both places
+EXT.settingsData.unshift(function svaSettingsPanel() {
+  if (svaNative()) return `<section class="sec"><h2>SnapVault, without picking files</h2><div class="panel stack small">
+    <p>Opens SnapVault inside SNAP Stat. Sign in (only the first time), tap its two export buttons, <b>decks &amp; collections</b> and <b>match history</b>, then <b>Done</b>. Both files come in together.</p>
+    <div class="row"><button class="btn snap" data-a="svaOpen">Get it from SnapVault</button></div></div></section>`;
+  const row = svaRow(); if (!row) return "";
+  return `<section class="sec"><h2>SnapVault, without picking files</h2><div class="panel stack small">${row}</div></section>`;
+});
+EXT.search.push((q) => (/snapvault|automatic|folder|export/i.test(q) ? [{ label: "SnapVault, without picking files", sub: "Settings › Import & backup", route: "settings/data" }] : []));
 /* ============ Standalone (Firebase) sign-in and storage ============ */
 const FB_CFG_KEY = "snapstat.firebaseConfig", FB_SKIP_KEY = "snapstat.skipSignIn";
 function parseFirebaseConfig(text) {

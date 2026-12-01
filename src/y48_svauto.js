@@ -152,4 +152,12 @@ Object.assign(A, {
   },
   svaStop: () => { clearInterval(SVA.tick); SVA.dir = null; SVA.saved = null; SVA.status = "off"; const st = svaState(); st.on = false; svaSave(st); svaIdb("readwrite", (s) => s.delete(svaIdbKey())); render(); toast("Stopped watching the folder"); },
 });
-EXT.search.push((q) => (/snapvault|automatic|folder|export/i.test(q) ? [{ label: "SnapVault, without picking files", sub: "Home › SnapVault sync", route: "home/overview" }] : []));
+// The same thing in Settings › Import & backup, so it's findable from both places
+EXT.settingsData.unshift(function svaSettingsPanel() {
+  if (svaNative()) return `<section class="sec"><h2>SnapVault, without picking files</h2><div class="panel stack small">
+    <p>Opens SnapVault inside SNAP Stat. Sign in (only the first time), tap its two export buttons, <b>decks &amp; collections</b> and <b>match history</b>, then <b>Done</b>. Both files come in together.</p>
+    <div class="row"><button class="btn snap" data-a="svaOpen">Get it from SnapVault</button></div></div></section>`;
+  const row = svaRow(); if (!row) return "";
+  return `<section class="sec"><h2>SnapVault, without picking files</h2><div class="panel stack small">${row}</div></section>`;
+});
+EXT.search.push((q) => (/snapvault|automatic|folder|export/i.test(q) ? [{ label: "SnapVault, without picking files", sub: "Settings › Import & backup", route: "settings/data" }] : []));
