@@ -18,13 +18,11 @@
   "RefractionRainbow",
   "GlyphsGreen",
   "MetalChains",
-  "NeonNights",
   "CandyCane",
-  "Common",
   "CosmicBlack",
   "CosmicGreen",
   "CosmicPink",
-  "DistressedBlue",
+  "CosmicRed",
   "DistressedRed",
   "Epic",
   "IceBlue",
@@ -41,6 +39,8 @@
   "SnowflakesRed",
   "UltraLegendary",
   "Uncommon",
+  "WebBlack",
+  "WebRed",
   "WrappingPaper"
  ],
  "still": [
@@ -88,17 +88,17 @@
   "FireGreen",
   "FireWhite",
   "DistressedRainbow",
+  "NeonNights",
+  "Common",
   "CosmicBlue",
   "CosmicGold",
   "CosmicOrange",
   "CosmicRainbow",
-  "CosmicRed",
+  "DistressedBlue",
   "Infinity",
   "Legendary",
   "MatteBlack",
   "MetallicGold",
-  "NeonBlue",
-  "WebBlack",
-  "WebRed"
+  "NeonBlue"
  ]
 }
