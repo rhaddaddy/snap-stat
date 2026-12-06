@@ -1,11 +1,5 @@
 {
- "anim": [
-  "FirePink",
-  "DistressedPurple",
-  "MatteRed",
-  "NeonWhite",
-  "WebBlack"
- ],
+ "anim": [],
  "still": [
   "WebPink",
   "MetalChainsGold",
@@ -52,6 +46,7 @@
   "Fire",
   "FireBlue",
   "FireGold",
+  "FirePink",
   "FirePurple",
   "FireRainbow",
   "FireRed",
@@ -62,6 +57,7 @@
   "DistressedGrey",
   "DistressedOrange",
   "DistressedPink",
+  "DistressedPurple",
   "DistressedRainbow",
   "Pax2025",
   "RefractionRainbow",
@@ -85,6 +81,7 @@
   "Infinity",
   "Legendary",
   "MatteBlack",
+  "MatteRed",
   "MetallicCopper",
   "MetallicGold",
   "MetallicSilver",
@@ -92,12 +89,14 @@
   "NeonGreen",
   "NeonPurple",
   "NeonRed",
+  "NeonWhite",
   "NeonYellow",
   "Rare",
   "SnowflakesBlue",
   "SnowflakesRed",
   "UltraLegendary",
   "Uncommon",
+  "WebBlack",
   "WebRed",
   "WrappingPaper"
  ]
