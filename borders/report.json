@@ -1,8 +1,5 @@
 {
- "anim": [
-  "DistressedPurple",
-  "MatteRed"
- ],
+ "anim": [],
  "still": [
   "WebPink",
   "MetalChainsGold",
@@ -60,6 +57,7 @@
   "DistressedGrey",
   "DistressedOrange",
   "DistressedPink",
+  "DistressedPurple",
   "DistressedRainbow",
   "Pax2025",
   "RefractionRainbow",
@@ -83,6 +81,7 @@
   "Infinity",
   "Legendary",
   "MatteBlack",
+  "MatteRed",
   "MetallicCopper",
   "MetallicGold",
   "MetallicSilver",
