@@ -5,10 +5,7 @@
   "FireGold",
   "FirePink",
   "FirePurple",
-  "FireRainbow",
-  "FireRed",
   "Overloaded",
-  "DistressedGold",
   "DistressedCopperPatina",
   "DistressedGrey",
   "DistressedOrange",
@@ -27,7 +24,6 @@
   "DistressedRed",
   "Epic",
   "IceBlue",
-  "MatteRed",
   "MetallicCopper",
   "MetallicSilver",
   "NeonGreen",
@@ -35,21 +31,14 @@
   "NeonRed",
   "NeonWhite",
   "NeonYellow",
-  "Rare",
   "SnowflakesBlue",
   "SnowflakesRed",
   "UltraLegendary",
   "Uncommon",
-  "WebBlack",
   "WebRed",
   "WrappingPaper"
  ],
  "still": [
-  "WebPink",
-  "MetalChainsGold",
-  "DistressedGreen"
- ],
- "drawn": [
   "AdornedBranches",
   "FrostedSnow",
   "ChromaticAqua",
@@ -77,17 +66,24 @@
   "Faction_Thunderbolts",
   "Faction_WebSlingers",
   "Faction_XMen",
+  "WebPink",
   "BorderBrainsGreen",
   "BorderCandyCane_Halloween",
   "BorderStickerHalloween",
   "BorderBrains",
   "BorderBrainsPurple",
+  "MetalChainsGold",
   "Champion",
+  "DistressedGreen",
   "CosmicPurple"
  ],
+ "drawn": [],
  "kept": [
   "FireGreen",
+  "FireRainbow",
+  "FireRed",
   "FireWhite",
+  "DistressedGold",
   "DistressedRainbow",
   "NeonNights",
   "CosmicBlue",
@@ -98,7 +94,10 @@
   "Infinity",
   "Legendary",
   "MatteBlack",
+  "MatteRed",
   "MetallicGold",
-  "NeonBlue"
+  "NeonBlue",
+  "Rare",
+  "WebBlack"
  ]
 }
