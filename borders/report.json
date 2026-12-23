@@ -1,9 +1,5 @@
 {
- "anim": [
-  "MatteRed",
-  "UltraLegendary",
-  "WebBlack"
- ],
+ "anim": [],
  "still": [
   "AdornedBranches",
   "FrostedSnow",
@@ -84,6 +80,7 @@
   "Infinity",
   "Legendary",
   "MatteBlack",
+  "MatteRed",
   "MetallicCopper",
   "MetallicGold",
   "MetallicSilver",
@@ -96,7 +93,9 @@
   "Rare",
   "SnowflakesBlue",
   "SnowflakesRed",
+  "UltraLegendary",
   "Uncommon",
+  "WebBlack",
   "WebRed",
   "WrappingPaper"
  ]
