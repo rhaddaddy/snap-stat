@@ -1,7 +1,7 @@
 {
  "anim": [
-  "DistressedPink",
-  "Common"
+  "DistressedPurple",
+  "UltraLegendary"
  ],
  "still": [
   "AdornedBranches",
@@ -58,7 +58,7 @@
   "DistressedCopperPatina",
   "DistressedGrey",
   "DistressedOrange",
-  "DistressedPurple",
+  "DistressedPink",
   "DistressedRainbow",
   "Pax2025",
   "RefractionRainbow",
@@ -66,6 +66,7 @@
   "MetalChains",
   "NeonNights",
   "CandyCane",
+  "Common",
   "CosmicBlack",
   "CosmicBlue",
   "CosmicGold",
@@ -94,7 +95,6 @@
   "Rare",
   "SnowflakesBlue",
   "SnowflakesRed",
-  "UltraLegendary",
   "Uncommon",
   "WebBlack",
   "WebRed",
